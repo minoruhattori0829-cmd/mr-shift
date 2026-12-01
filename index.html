@@ -49,6 +49,8 @@
   var f = document.getElementById('app');
   f.onload = function () { var w = document.getElementById('wait'); if (w) w.style.display = 'none'; };
   f.src = PAGE + (t ? '?t=' + encodeURIComponent(t) : '');
+  // 開いたままのタブで # の後ろだけ変わったとき（別のリンクを押したとき）は読み直す
+  window.addEventListener('hashchange', function () { location.reload(); });
 })();
 </script>
 </body>
