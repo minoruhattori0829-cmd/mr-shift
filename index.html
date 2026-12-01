@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- MR シフト 入口ページ（ホーム画面のアイコンを会社のロゴにするためのページ）。
+     中身は今のスタッフ用ページ（Apps Script）を画面いっぱいに入れているだけ。
+     鍵は URL の # の後ろ（#t=…）で受け取り、このページの置き場所（GitHub）には送られない。 -->
+<title>MR シフト</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MR シフト">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; }
+  body { overflow: hidden; -webkit-text-size-adjust: 100%; }
+  #wait { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          gap: 12px; font: 15px/1.5 -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; color: #555; }
+  #wait img { width: 96px; height: 96px; }
+  #app { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; bottom: 0;
+         width: 100%; height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<div id="wait"><img src="apple-touch-icon.png" alt="MR"><div>読み込んでいます…</div></div>
+<iframe id="app" title="MR シフト" referrerpolicy="no-referrer"></iframe>
+<script>
+(function () {
+  // 今のスタッフ用ページ（…/exec）。本番にするときはここだけ入れ替える
+  var PAGE = 'https://script.google.com/macros/s/AKfycbxij-6__yW8CDmHp-gcq-EEDxdxIANQNXWmqaNL2wU1u5TKBMnu-DaKbblSNsoSPFiotw/exec';
+  var KEY = 'mr-shift-t';
+  function ok(t) { return /^[A-Za-z0-9_-]{8,128}$/.test(t || ''); }
+  var t = '';
+  var m = /(?:^|[#&])t=([^&]*)/.exec(location.hash || '');
+  if (m) t = decodeURIComponent(m[1]);
+  // # が付いていないとき（Android でアプリとして置いた場合など）は、前に開いたときの鍵を使う
+  try {
+    if (ok(t)) localStorage.setItem(KEY, t);
+    else t = localStorage.getItem(KEY) || '';
+  } catch (e) {}
+  if (!ok(t)) t = '';
+  var f = document.getElementById('app');
+  f.onload = function () { var w = document.getElementById('wait'); if (w) w.style.display = 'none'; };
+  f.src = PAGE + (t ? '?t=' + encodeURIComponent(t) : '');
+})();
+</script>
+</body>
+</html>
